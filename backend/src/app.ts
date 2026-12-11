@@ -19,6 +19,16 @@ export function createApp(db: Db) {
   app.use("/api/events", eventsRouter(db));
   app.use("/api/bookings", bookingsRouter(db));
 
+  const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
+
+  app.use((req, res, next) => {
+    if (req.method === "GET" && !req.path.startsWith("/api")) {
+      res.redirect(302, webOrigin + req.originalUrl);
+      return;
+    }
+    next();
+  });
+
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
