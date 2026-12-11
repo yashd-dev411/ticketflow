@@ -23,6 +23,15 @@ export function bookingsRouter(db: Db) {
     }
   });
 
+  // Spec route: GET /api/bookings/me
+  router.get("/me", (req, res, next) => {
+    try {
+      res.json({ bookings: listBookings(db, req.user!.id) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.post("/:id/cancel", (req, res, next) => {
     try {
       res.json({ booking: cancelBooking(db, req.user!.id, Number(req.params.id)) });
