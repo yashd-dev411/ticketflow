@@ -211,9 +211,10 @@ chats:
 - **The audit chat.** A second ML AI Code chat was used to audit the repository against the assessment
   brief (endpoint contract, business rules, AI-policy compliance). Its findings were pasted into the
   build chat — they are the opening prompts of runs 24, 28, 29 and 32 — and acted on there. The tool
-  could not share or re-open that chat, so, as the brief instructs, a complete verbatim copy of the
-  conversation is pasted in `prompts/audit-chat-ml-ai-code.md`, with a capture note explaining that the
-  assistant reproduced it from its live conversation context.
+  could not share or re-open that chat, so, as the brief instructs, the complete record of the audit
+  messages forwarded into the build chat is pasted in prompts/audit-chat-ml-ai-code.md. The tool could
+  not export the full native session files, so this file contains the messages exactly as they were
+  received and applied.
 
 **What the agent wrote.** All of the application code in this repository: the Express 5 + SQLite
 backend and its test suites, the React single-page app, the build and dev-server scripts, the CI
