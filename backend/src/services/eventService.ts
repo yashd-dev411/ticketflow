@@ -202,6 +202,12 @@ export function updateEvent(db: Db, id: number, body: Record<string, unknown>) {
 }
 
 export function deleteEvent(db: Db, id: number) {
+  const booked = db.prepare("SELECT COUNT(*) AS count FROM bookings WHERE event_id = ?").get(id) as {
+    count: number;
+  };
+  if (booked.count > 0) {
+    throw new HttpError(409, "This event has bookings and cannot be deleted");
+  }
   const result = db.prepare("DELETE FROM events WHERE id = ?").run(id);
   if (result.changes === 0) throw new HttpError(404, "Event not found");
 }

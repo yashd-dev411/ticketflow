@@ -253,6 +253,27 @@ describe("DELETE /api/events/:id", () => {
     assert.deepEqual(list.body.events, []);
   });
 
+  it("refuses to delete an event that has bookings", async () => {
+    const event = await createEvent(app, adminToken);
+    const { res: user } = await registerUser(app);
+    const booking = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${user.body.token}`)
+      .send({ tickets: 1 });
+    assert.equal(booking.status, 201);
+
+    const res = await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(res.status, 409);
+    assert.match(String(res.body.error), /booking/i);
+
+    const still = await request(app)
+      .get(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(still.status, 200);
+  });
+
   it("returns 404 when the event does not exist", async () => {
     const res = await request(app)
       .delete("/api/events/424242")
