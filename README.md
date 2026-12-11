@@ -144,6 +144,11 @@ All responses are JSON. Errors are `{ "error": "message" }` with a matching stat
 The backend is developed test-first; commit history alternates red (`test: …`) and green (`feat: …`)
 commits for each slice: auth, events, bookings.
 
+The work itself ran inside the agent session exported in `prompts/`, and that export contains no
+`git commit` at all: the tests were edited and run while the code changed, and the commits were created
+from the session afterwards. The red/green pairs therefore sit 6–60 seconds apart while the work behind
+them spans the session — the gaps measure the export being turned into history, not the speed of the work.
+
 ```bash
 cd backend
 npx tsc -p tsconfig.test.json
