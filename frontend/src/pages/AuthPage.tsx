@@ -100,7 +100,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         </div>
 
         <p className="text-[12px] text-muted">
-          Seat availability is enforced by the API — 68 backend tests cover the rules.
+          Seat availability is enforced by the API — 81 backend tests cover the rules.
         </p>
       </section>
 

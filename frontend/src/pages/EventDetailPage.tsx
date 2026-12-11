@@ -16,8 +16,6 @@ import {
   UsersIcon,
 } from "../components/icons";
 
-const MAX_TICKETS = 10;
-
 export function EventDetailPage() {
   const { id = "" } = useParams();
   const [event, setEvent] = useState<EventItem | null>(null);
@@ -46,7 +44,7 @@ export function EventDetailPage() {
     void load();
   }, [load]);
 
-  const maxTickets = Math.min(MAX_TICKETS, event?.seatsAvailable ?? 0);
+  const maxTickets = Math.max(1, event?.seatsAvailable ?? 0);
   const past = event ? isPast(event.dateTime) : false;
 
   async function confirm() {
@@ -168,7 +166,7 @@ export function EventDetailPage() {
               {[
                 {
                   title: "Pick your seats",
-                  body: "Choose up to ten tickets. The counter shows seats the database reports as free right now.",
+                  body: "Type the number of tickets you need, up to the seats the database reports as free right now.",
                 },
                 {
                   title: "Confirm in one tap",
@@ -288,9 +286,23 @@ export function EventDetailPage() {
                     >
                       <MinusIcon />
                     </button>
-                    <output className="w-9 text-center font-display text-base tabular" aria-live="polite">
-                      {tickets}
-                    </output>
+                    <input
+                      type="number"
+                      id="qty"
+                      inputMode="numeric"
+                      min={1}
+                      max={maxTickets}
+                      value={tickets}
+                      disabled={past || event.seatsAvailable < 1}
+                      onChange={(e) => {
+                        const next = Math.floor(Number(e.target.value));
+                        setTickets(
+                          Number.isFinite(next) ? Math.min(Math.max(1, next), maxTickets) : 1,
+                        );
+                      }}
+                      aria-labelledby="qty-label"
+                      className="w-12 bg-transparent text-center font-display text-base tabular focus:outline-none [appearance:textfield] disabled:opacity-40 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
                     <button
                       type="button"
                       className="flex size-10 items-center justify-center rounded-[6px] text-muted transition hover:bg-raised hover:text-ink disabled:opacity-35 disabled:hover:bg-transparent"

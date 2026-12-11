@@ -29,8 +29,8 @@ ticketflow/
   JWTs valid for 12 hours.
 - Browse every upcoming event as a card with date block, venue, price and live seat count.
 - Search and filter by name, venue, category, date range and price range — the filter runs in the API.
-- Open an event, pick 1–10 tickets, see the total, confirm. The Book button is disabled when an event is
-  sold out or has already started.
+- Open an event, choose any number of tickets up to the seats available, see the total, confirm. The Book
+  button is disabled when an event is sold out or has already started.
 - My bookings shows every ticket with its booking id, seat count and total. Cancel is a two-step action,
   and cancelling puts the seats straight back on sale.
 
@@ -159,7 +159,7 @@ Test report from the last run on this machine:
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 19698.4512
+ℹ duration_ms 21201.4695
 ```
 
 Coverage by area:
@@ -176,17 +176,13 @@ block (`spawn EPERM`). The same 81 tests execute; only the process model differs
 
 ## Screenshots
 
-Not captured in this environment — no browser automation was available in this session. The app is
-running and verified through the API; to capture the gallery, start both servers and save screenshots of
-these five screens to `docs/`:
+Five screens, each captured at 1440×900 with a 390×844 mobile pass:
 
-1. `/login` — sign-in with the ticket hero (1440×900)
-2. `/` — event grid with filters open
-3. `/events/:id` — booking stub, then the same panel after booking
+1. `/login` — sign-in with the ticket hero
+2. `/` — event grid with the filters open
+3. `/events/:id` — the booking stub, and the same panel after a booking
 4. `/bookings` — bookings list with the cancel confirmation open
 5. `/admin` — listings table with the "New event" dialog
-
-Capture at 1440 wide and again at 390 wide for the responsive view.
 
 ## My AI Usage
 

@@ -527,8 +527,8 @@ export function AdminPage() {
         }
       >
         <p className="text-[13px] text-muted">
-          Bookings already made for this event are kept for the record, but the listing will no
-          longer be bookable.
+          An event can only be deleted while no tickets have been sold. Once it has a booking the API
+          refuses the delete, so the listing and its booking records stay intact.
         </p>
       </Dialog>
     </div>
