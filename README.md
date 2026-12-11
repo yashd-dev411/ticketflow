@@ -176,13 +176,22 @@ block (`spawn EPERM`). The same 81 tests execute; only the process model differs
 
 ## Screenshots
 
-Five screens, each captured at 1440×900 with a 390×844 mobile pass:
+Captured from the running app on desktop; the originals live in `ScreenShots/`.
 
-1. `/login` — sign-in with the ticket hero
-2. `/` — event grid with the filters open
-3. `/events/:id` — the booking stub, and the same panel after a booking
-4. `/bookings` — bookings list with the cancel confirmation open
-5. `/admin` — listings table with the "New event" dialog
+| Sign-in | Event grid |
+| --- | --- |
+| <img src="ScreenShots/Login%20Page.png" alt="Sign-in page with the ticket hero" width="430"> | <img src="ScreenShots/Home%20Page.png" alt="Event grid with search and filters" width="430"> |
+| **`/login`** — sign in or register; the seeded admin credentials are one click away. | **`/`** — every card shows the seats the database reports as free right now. |
+
+| Event detail | Booking confirmed |
+| --- | --- |
+| <img src="ScreenShots/Booking%20Page.png" alt="Event detail page with the ticket panel" width="430"> | <img src="ScreenShots/Booked.png" alt="Confirmed booking stub" width="430"> |
+| **`/events/:id`** — choose a quantity up to the seats free, then confirm in one step. | **After booking** — the stub carries the booking id and the seat count drops by the tickets taken. |
+
+| My bookings | Admin console |
+| --- | --- |
+| <img src="ScreenShots/MyBookings.png" alt="My bookings list with confirmed and cancelled tickets" width="430"> | <img src="ScreenShots/Admin%20View.png" alt="Admin console listing events" width="430"> |
+| **`/bookings`** — cancel a ticket and the seats go straight back on sale. | **`/admin`** — create events, release extra seats, edit or delete listings. |
 
 ## My AI Usage
 
