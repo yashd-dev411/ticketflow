@@ -3,6 +3,8 @@
 A full-stack event ticketing app built test-first: an Express 5 + SQLite API, and a React 19 single-page
 app that makes browsing, booking and cancelling feel like handling a real ticket.
 
+Repository: <https://github.com/yashd-dev411/ticketflow>
+
 The interesting part is not the form — it is that seats are re-checked against the database inside the
 same transaction as the booking, so two people racing for the last seat cannot both win.
 
@@ -117,7 +119,7 @@ All responses are JSON. Errors are `{ "error": "message" }` with a matching stat
 | GET    | `/api/events/:id`             | user  | → `{ event }`                                                       |
 | POST   | `/api/events`                 | admin | `{ eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable }` |
 | PUT    | `/api/events/:id`             | admin | any of the fields above                                             |
-| DELETE | `/api/events/:id`             | admin | → `{ message }`                                                     |
+| DELETE | `/api/events/:id`             | admin | → `{ message }`; 409 if the event already has bookings             |
 | PATCH  | `/api/events/:id/seats`       | admin | `{ seatsAvailable }` — set capacity                                 |
 | POST   | `/api/events/:id/add-seats`   | admin | `{ seats }` — add to capacity                                       |
 | POST   | `/api/events/:id/book`        | user  | `{ tickets }` → `{ booking }`                                       |
@@ -150,14 +152,14 @@ node --test --test-isolation=none dist-test/tests/*.test.js
 Test report from the last run on this machine:
 
 ```
-ℹ tests 77
+ℹ tests 78
 ℹ suites 17
-ℹ pass 77
+ℹ pass 78
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 45541.4884
+ℹ duration_ms 47494.9745
 ```
 
 Coverage by area:
