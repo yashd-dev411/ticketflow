@@ -18,7 +18,7 @@ ticketflow/
 │   ├── src/          pages, components, design tokens
 │   ├── scripts/      static dev server with /api proxy, static copy
 │   └── dist/         built bundle
-├── prompts/          the agent session export for this build, unedited
+├── prompts/          every agent run of this chat, exported unedited
 └── README.md
 ```
 
@@ -144,10 +144,11 @@ All responses are JSON. Errors are `{ "error": "message" }` with a matching stat
 The backend is developed test-first; commit history alternates red (`test: …`) and green (`feat: …`)
 commits for each slice: auth, events, bookings.
 
-The work itself ran inside the agent session exported in `prompts/`, and that export contains no
-`git commit` at all: the tests were edited and run while the code changed, and the commits were created
-from the session afterwards. The red/green pairs therefore sit 6–60 seconds apart while the work behind
-them spans the session — the gaps measure the export being turned into history, not the speed of the work.
+The work itself ran inside the agent runs exported in `prompts/`: each slice's tests and implementation
+were written and run there, then committed back-to-back once the slice worked — the six red/green commits
+between 18:45:50 and 18:49:10 sit seconds apart for that reason, and the four commits at 19:12 appear in
+run 2's export as explicit `git commit` commands. The gaps measure the batching of the commits, not the
+time the work behind them took.
 
 ```bash
 cd backend
@@ -202,8 +203,9 @@ Captured from the running app on desktop; the originals live in `ScreenShots/`.
 ## My AI Usage
 
 **Which tools.** ML AI Code, used as an agent for this entire build with the model GPT 6.1R Sol. No
-other AI tool was used. The unedited session export — every prompt, model reply and tool call — is in
-`prompts/`, so the split below can be checked against it.
+other AI tool was used, and no other chat: the review, fix and audit turns after the first build ran in
+the same chat, and every run of it — prompts, model replies, tool calls and their results — is exported
+unedited in `prompts/`, so the split below can be checked against it.
 
 **What the agent wrote.** All of the application code in this repository: the Express 5 + SQLite
 backend and its test suites, the React single-page app, the build and dev-server scripts, the CI
@@ -233,7 +235,10 @@ direction, the decisions, the review and the verification; the code itself is th
 otherwise would contradict the export in `prompts/`.
 
 **Commits.** Every commit in this repository was made with the agent and carries a
-`Co-authored-by: ML AI Code <mlai-code@users.noreply.github.com>` trailer.
+`Co-authored-by: ML AI Code <mlai-code@users.noreply.github.com>` trailer. On Dec 12 the history was
+rewritten solely to append those trailers — every tree, author date and committer date is unchanged, but
+every hash changed — so the hashes quoted inside the exports in `prompts/` (for example `e97f0fc`,
+`01ce3c5`) name the pre-rewrite commits and no longer resolve in `git log`.
 
 ## Assumptions
 
