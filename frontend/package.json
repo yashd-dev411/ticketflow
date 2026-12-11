@@ -1,0 +1,35 @@
+{
+  "name": "@ticketflow/frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c && npm run build:css && node scripts/copy-static.mjs",
+    "build:css": "tailwindcss -i ./src/index.css -o ./dist/assets/app.css --minify",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node scripts/serve.mjs",
+    "dev": "npm run build && concurrently -n js,css,web -c blue,yellow,green \"rollup -c -w\" \"tailwindcss -i ./src/index.css -o ./dist/assets/app.css --watch\" \"node scripts/serve.mjs\""
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.6"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/preset-env": "^7.28.5",
+    "@babel/preset-react": "^7.28.5",
+    "@babel/preset-typescript": "^7.28.5",
+    "@rollup/plugin-babel": "^6.1.0",
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-replace": "^6.0.3",
+    "@rollup/plugin-terser": "^1.0.0",
+    "@tailwindcss/cli": "^4.1.17",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "rollup": "^4.53.3",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3"
+  }
+}
