@@ -1,0 +1,30 @@
+{
+  "name": "@ticketflow/backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TicketFlow REST API - Express + SQLite",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "predev": "npm run build",
+    "dev": "concurrently -n tsc,node -c gray,green \"tsc -p tsconfig.json -w --preserveWatchOutput\" \"node --watch dist/server.js\"",
+    "start": "node dist/server.js",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test \"dist-test/tests/*.test.js\""
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.9.1",
+    "@types/supertest": "^6.0.3",
+    "supertest": "^7.1.4",
+    "typescript": "^5.9.3"
+  }
+}
