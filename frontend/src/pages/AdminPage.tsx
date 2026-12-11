@@ -289,7 +289,7 @@ export function AdminPage() {
                   <div>
                     <p className="text-[13px] tabular">
                       <span className="text-muted">{event.seatsAvailable} free</span>
-                      <span className="text-muted/70"> / {event.totalSeats}</span>
+                      <span className="text-muted"> / {event.totalSeats}</span>
                     </p>
                     <div
                       className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-line"

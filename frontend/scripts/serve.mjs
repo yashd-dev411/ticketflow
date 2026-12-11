@@ -41,7 +41,7 @@ function proxy(req, res) {
 function sendFile(res, file) {
   res.writeHead(200, {
     "content-type": MIME[extname(file)] ?? "application/octet-stream",
-    "cache-control": file.includes(`${normalize("/assets/")}`) ? "public, max-age=31536000, immutable" : "no-cache",
+    "cache-control": "no-cache",
   });
   createReadStream(file).pipe(res);
 }

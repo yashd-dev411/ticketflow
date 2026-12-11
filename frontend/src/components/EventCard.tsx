@@ -73,7 +73,7 @@ export function EventCard({ event, index = 0 }: { event: EventItem; index?: numb
           <button
             type="button"
             disabled
-            className="relative z-10 inline-flex min-h-9 cursor-not-allowed items-center justify-center rounded-tight border border-line px-3.5 text-[13px] text-muted/70"
+            className="relative z-10 inline-flex min-h-9 cursor-not-allowed items-center justify-center rounded-tight border border-line px-3.5 text-[13px] text-muted"
           >
             {past ? "Ended" : "Sold out"}
           </button>

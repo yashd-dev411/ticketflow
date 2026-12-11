@@ -93,7 +93,7 @@
   }
 
   .field::placeholder {
-    color: rgb(164 168 181 / 0.6);
+    color: rgb(164 168 181 / 0.85);
   }
 
   .field:hover {
