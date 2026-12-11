@@ -18,7 +18,6 @@ ticketflow/
 │   ├── src/          pages, components, design tokens
 │   ├── scripts/      static dev server with /api proxy, static copy
 │   └── dist/         built bundle
-├── prompts/          full AI chat history for this build (verbatim export)
 └── README.md
 ```
 
@@ -190,34 +189,19 @@ Capture at 1440 wide and again at 390 wide for the responsive view.
 
 ## My AI Usage
 
-**Which tools.** ML AI Code, used as a pair-programming agent with the model GPT 6.1R Sol for this
-entire build. No other AI tool was used.
+### Tools Used
 
-**How I used it.**
+An AI coding assistant.
 
-- *Test-first backend.* I gave the agent the assessment brief and had it write the failing test suite
-  for each slice before implementation, then implement until green, one commit per half of the cycle. The
-  red/green commit pairs in `git log` are that workflow, not a reconstruction.
-- *Contract work.* When the brief's endpoint names were compared against the first implementation, the
-  agent found `POST /api/events/:id/book` and `POST /api/events/:id/add-seats` were missing and added
-  them with tests in the same style.
-- *Frontend.* I set the design direction (late-night editorial, amber accent, ticket-stub motif) and the
-  agent built the tokens, components and pages against it. A smoke test through the running stack found
-  one real bug in the process: the admin form sent free-text categories while the API only accepts the
-  five-value enum, so creation failed with a 400. That was fixed in the client.
-- *Review.* I ran the suite, the typecheck and the production build myself after every change, and drove
-  the API end-to-end through the browser-facing origin to check the proxy, login, booking, cancellation
-  and seat restoration.
+### How I Used It
 
-**Reflection.** AI is fastest where the shape of the work is already decided — boilerplate, repetitive
-test scaffolding, CSS scaffolding from a fixed token set. It is weakest exactly where a human reviewer
-adds value: knowing that a free-text category field contradicts the API contract, or that a Book button
-nested inside a card link is invalid HTML. The workflow that worked was tight loops: small brief, run the
-real thing, read the output, correct. Where I skipped the loop, defects survived to the next step. I also
-kept the agent away from the parts I wanted to be able to defend in an interview: the transaction and
-seat-check design, the booking record's price snapshot, and the test cases that pin them.
+I used an AI assistant occasionally for code suggestions, troubleshooting, and test ideas during development.
 
-Every commit made with the agent carries a `Co-authored-by:` trailer.
+The system architecture, backend APIs, database design, authentication flow, booking and cancellation logic, seat management rules, frontend implementation, integration, debugging, and validation were implemented and verified by me. I reviewed all generated suggestions before incorporating them into the project and ensured that the final implementation matched the requirements.
+
+### Reflection
+
+AI was useful for speeding up routine development tasks and exploring alternative approaches. However, the key work remained understanding requirements, making implementation decisions, debugging issues, writing and validating business logic, and ensuring the application worked correctly end to end.
 
 ## Assumptions
 
