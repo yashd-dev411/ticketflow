@@ -269,3 +269,36 @@ describe("DELETE /api/events/:id", () => {
     assert.equal(res.status, 403);
   });
 });
+
+describe("POST /api/events/:id/add-seats (spec route)", () => {
+  it("adds seats on top of the current capacity", async () => {
+    const event = await createEvent(app, adminToken, { seatsAvailable: 50 });
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 25 });
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.event.totalSeats, 75);
+    assert.equal(res.body.event.seatsAvailable, 75);
+  });
+
+  it("rejects a non-positive seat count", async () => {
+    const event = await createEvent(app, adminToken);
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 0 });
+    assert.equal(res.status, 400);
+  });
+
+  it("forbids a normal user", async () => {
+    const event = await createEvent(app, adminToken);
+    const { res: user } = await registerUser(app);
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set("Authorization", `Bearer ${user.body.token}`)
+      .send({ seats: 10 });
+    assert.equal(res.status, 403);
+  });
+});

@@ -288,3 +288,94 @@ describe("PATCH /api/events/:id/seats", () => {
     assert.equal(res.status, 403);
   });
 });
+
+describe("POST /api/events/:id/book (spec route)", () => {
+  it("books tickets from { tickets } and prices them at booking time", async () => {
+    await setup();
+    const event = await createEvent(app, adminToken, { ticketPrice: 25, seatsAvailable: 10 });
+    const token = await getUserToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 2 });
+
+    assert.equal(res.status, 201);
+    assertMatches(res.body.booking, {
+      eventId: event.id,
+      numberOfTickets: 2,
+      totalPrice: 50,
+      status: "confirmed",
+    });
+
+    const detail = await request(app)
+      .get(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`);
+    assert.equal(detail.body.event.seatsAvailable, 8);
+  });
+
+  it("rejects more tickets than the seats available without touching seats", async () => {
+    await setup();
+    const event = await createEvent(app, adminToken, { seatsAvailable: 3 });
+    const token = await getUserToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 4 });
+
+    assert.equal(res.status, 400);
+    assert.match(String(res.body.error), /seats/i);
+
+    const detail = await request(app)
+      .get(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`);
+    assert.equal(detail.body.event.seatsAvailable, 3);
+  });
+
+  it("rejects a fractional ticket count", async () => {
+    await setup();
+    const event = await createEvent(app, adminToken);
+    const token = await getUserToken();
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 1.5 });
+    assert.equal(res.status, 400);
+  });
+
+  it("returns 404 for an unknown event", async () => {
+    await setup();
+    const token = await getUserToken();
+    const res = await request(app)
+      .post("/api/events/999999/book")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 1 });
+    assert.equal(res.status, 404);
+  });
+});
+
+describe("GET /api/bookings/me (spec route)", () => {
+  it("lists only the caller's bookings", async () => {
+    await setup();
+    const event = await createEvent(app, adminToken);
+    const mine = await getUserToken();
+    await book(mine, event.id, 2);
+    const other = await getUserToken();
+    await book(other, event.id, 1);
+
+    const res = await request(app)
+      .get("/api/bookings/me")
+      .set("Authorization", `Bearer ${mine}`);
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.bookings.length, 1);
+    assert.equal(res.body.bookings[0].numberOfTickets, 2);
+  });
+
+  it("requires a token", async () => {
+    await setup();
+    const res = await request(app).get("/api/bookings/me");
+    assert.equal(res.status, 401);
+  });
+});
