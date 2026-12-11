@@ -18,6 +18,7 @@ ticketflow/
 │   ├── src/          pages, components, design tokens
 │   ├── scripts/      static dev server with /api proxy, static copy
 │   └── dist/         built bundle
+├── prompts/          the agent session export for this build, unedited
 └── README.md
 ```
 
@@ -195,19 +196,39 @@ Captured from the running app on desktop; the originals live in `ScreenShots/`.
 
 ## My AI Usage
 
-### Tools Used
+**Which tools.** ML AI Code, used as an agent for this entire build with the model GPT 6.1R Sol. No
+other AI tool was used. The unedited session export — every prompt, model reply and tool call — is in
+`prompts/`, so the split below can be checked against it.
 
-An AI coding assistant.
+**What the agent wrote.** All of the application code in this repository: the Express 5 + SQLite
+backend and its test suites, the React single-page app, the build and dev-server scripts, the CI
+workflow, and the first drafts of this README and the API notes. The backend was built test-first at my
+direction, one failing-test commit followed by one implementation commit per slice, which is what the
+red/green pairs in `git log` are. That includes the parts that carry the product: the booking
+transaction and its seat re-check, the price snapshot stored on each booking, the cancellation and seat
+restoration path, and the tests that pin them.
 
-### How I Used It
+**What I did.** I set the brief and the design direction — late-night editorial, amber accent,
+ticket-stub motif — and made the decisions the code follows: the endpoint contract from the assessment,
+the seat rules, cancellation behaviour and the admin console's scope. I reviewed every diff, ran the
+suite, typecheck and production build after each change, and verified the app end to end against the
+running stack: sign-in, search and filters, booking, cancellation, seats going back on sale, and the
+admin console. Defects found in that loop were fixed in it, including the admin form sending free-text
+categories the API rejects with a 400, the delete dialog promising what the API refuses with a 409, and
+a cancelled booking blanking the page until reload. Test count, endpoint names and the delete rules were
+checked line by line against the brief.
 
-I used an AI assistant occasionally for code suggestions, troubleshooting, and test ideas during development.
+**Reflection.** The agent is fastest where the shape of the work is already decided — boilerplate,
+repetitive test scaffolding, CSS built from a fixed token set. It is weakest exactly where a human
+reviewer adds value: noticing that a free-text category field contradicts the API's enum, that the
+delete dialog promised behaviour the API refuses, or that a Book button nested inside a card link is
+invalid HTML. The workflow that worked was a tight loop: small brief, run the real thing, read the
+output, correct. Where I skipped the loop, defects survived to the next step. My contribution is the
+direction, the decisions, the review and the verification; the code itself is the agent's, and claiming
+otherwise would contradict the export in `prompts/`.
 
-The system architecture, backend APIs, database design, authentication flow, booking and cancellation logic, seat management rules, frontend implementation, integration, debugging, and validation were implemented and verified by me. I reviewed all generated suggestions before incorporating them into the project and ensured that the final implementation matched the requirements.
-
-### Reflection
-
-AI was useful for speeding up routine development tasks and exploring alternative approaches. However, the key work remained understanding requirements, making implementation decisions, debugging issues, writing and validating business logic, and ensuring the application worked correctly end to end.
+**Commits.** Every commit in this repository was made with the agent and carries a
+`Co-authored-by: ML AI Code <mlai-code@users.noreply.github.com>` trailer.
 
 ## Assumptions
 
