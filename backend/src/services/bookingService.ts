@@ -86,23 +86,21 @@ export function createBooking(db: Db, userId: number, body: Record<string, unkno
   }
 }
 
-export function listBookings(db: Db, userId: number) {
-  const rows = db
-    .prepare(
-      `SELECT b.*, e.name AS event_name, e.venue AS event_venue, e.category AS event_category,
-              e.date_time AS event_date_time, e.event_code AS event_code
-       FROM bookings b JOIN events e ON e.id = b.event_id
-       WHERE b.user_id = ? ORDER BY b.date_time DESC`,
-    )
-    .all(userId) as unknown as (BookingRow & {
-    event_name: string;
-    event_venue: string;
-    event_category: string;
-    event_date_time: string;
-    event_code: string;
-  })[];
+const BOOKING_WITH_EVENT_QUERY = `
+  SELECT b.*, e.name AS event_name, e.venue AS event_venue, e.category AS event_category,
+         e.date_time AS event_date_time, e.event_code AS event_code
+  FROM bookings b JOIN events e ON e.id = b.event_id`;
 
-  return rows.map((row) => ({
+// The API always returns bookings with their event summary attached — the SPA
+// renders the event straight off the booking, so a bare row would crash it.
+function bookingWithEvent(row: BookingRow & {
+  event_name: string;
+  event_venue: string;
+  event_category: string;
+  event_date_time: string;
+  event_code: string;
+}) {
+  return {
     ...rowToBooking(row),
     event: {
       id: row.event_id,
@@ -112,16 +110,24 @@ export function listBookings(db: Db, userId: number) {
       category: row.event_category,
       dateTime: row.event_date_time,
     },
-  }));
+  };
+}
+
+export function listBookings(db: Db, userId: number) {
+  const rows = db
+    .prepare(`${BOOKING_WITH_EVENT_QUERY} WHERE b.user_id = ? ORDER BY b.date_time DESC`)
+    .all(userId) as unknown as Parameters<typeof bookingWithEvent>[0][];
+
+  return rows.map(bookingWithEvent);
 }
 
 export function getBooking(db: Db, bookingId: number, userId: number) {
-  const row = db.prepare("SELECT * FROM bookings WHERE id = ?").get(bookingId) as
-    | BookingRow
+  const row = db.prepare(`${BOOKING_WITH_EVENT_QUERY} WHERE b.id = ?`).get(bookingId) as
+    | Parameters<typeof bookingWithEvent>[0]
     | undefined;
   if (!row) throw new HttpError(404, "Booking not found");
   if (row.user_id !== userId) throw new HttpError(403, "You can only view your own bookings");
-  return rowToBooking(row);
+  return bookingWithEvent(row);
 }
 
 export function cancelBooking(db: Db, userId: number, bookingId: number) {
