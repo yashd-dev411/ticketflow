@@ -19,6 +19,10 @@ interface BookingRow extends Record<string, unknown> {
   status: string;
 }
 
+/**
+ * Seats are counted from confirmed bookings rather than kept as a mutable
+ * counter, so a cancel or an edited booking can never drift the total.
+ */
 function confirmedTickets(db: Db, eventId: number, excludeBookingId?: number): number {
   const row = db
     .prepare(
@@ -60,6 +64,8 @@ export function createBooking(db: Db, userId: number, body: Record<string, unkno
       );
     }
 
+    // Snapshot the price at booking time; editing the event later must not
+    // rewrite what someone already paid.
     const totalPrice = Math.round(event.ticket_price * numberOfTickets * 100) / 100;
     const result = db
       .prepare(

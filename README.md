@@ -25,7 +25,8 @@ ticketflow/
 
 **Everyone (signed in)**
 
-- Register and log in with email and password. Passwords are hashed with scrypt, sessions are JWTs.
+- Register and log in with email and password. Passwords are hashed with bcrypt (cost 10), sessions are
+  JWTs valid for 12 hours.
 - Browse every upcoming event as a card with date block, venue, price and live seat count.
 - Search and filter by name, venue, category, date range and price range — the filter runs in the API.
 - Open an event, pick 1–10 tickets, see the total, confirm. The Book button is disabled when an event is

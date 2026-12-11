@@ -36,6 +36,8 @@ export function register(db: Db, body: Record<string, unknown>) {
     throw new HttpError(409, "A user with this email already exists");
   }
 
+  // Cost 10 keeps sign-in around 100ms: slow enough to make guessing expensive,
+  // fast enough that the test suite stays usable.
   const passwordHash = bcrypt.hashSync(password, 10);
   const result = db
     .prepare("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)")

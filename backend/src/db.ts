@@ -40,7 +40,11 @@ export function migrate(db: Db): void {
     );
 
     CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings (user_id);
-    CREATE INDEX IF NOT EXISTS idx_bookings_event ON bookings (event_id);
+    -- Upcoming listings and date-range searches read events by date.
+    CREATE INDEX IF NOT EXISTS idx_events_date_time ON events (date_time);
+    -- Seat counts sum confirmed tickets per event, so status travels in the index.
+    DROP INDEX IF EXISTS idx_bookings_event;
+    CREATE INDEX IF NOT EXISTS idx_bookings_event_status ON bookings (event_id, status);
   `);
 }
 

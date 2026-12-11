@@ -20,6 +20,7 @@ declare global {
 
 export function signToken(user: AuthUser): string {
   const secret = process.env.JWT_SECRET ?? "dev-only-secret-change-me";
+  // Role and name ride along so the API can answer /auth/me without a database read.
   return jwt.sign(
     { sub: String(user.id), email: user.email, name: user.name, role: user.role },
     secret,
