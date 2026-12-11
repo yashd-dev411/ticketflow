@@ -4,7 +4,7 @@ import { api, ApiError } from "../lib/api";
 import type { Booking, EventItem } from "../lib/types";
 import { formatDateTime, formatPrice, isPast, parts, plural, relativeDay } from "../lib/format";
 import { categoryLabel } from "../lib/categories";
-import { Button, EmptyState, ErrorState, Skeleton } from "../components/ui";
+import { Button, ErrorState, Skeleton } from "../components/ui";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -23,7 +23,6 @@ export function EventDetailPage() {
   const [event, setEvent] = useState<EventItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
   const [tickets, setTickets] = useState(1);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [bookingError, setBookingError] = useState("");
@@ -32,14 +31,12 @@ export function EventDetailPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setNotFound(false);
     try {
       const res = await api.event(id);
       setEvent(res.event);
       setTickets((current) => Math.min(current, Math.max(1, res.event.seatsAvailable)));
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) setNotFound(true);
-      else setError(err instanceof ApiError ? err.message : "Could not load this event.");
+      setError(err instanceof ApiError ? err.message : "Could not load this event.");
     } finally {
       setLoading(false);
     }
@@ -91,22 +88,23 @@ export function EventDetailPage() {
     );
   }
 
-  if (notFound) {
-    return (
-      <EmptyState
-        title="That event is not on the list"
-        description="It may have been removed by the organiser, or the link may be out of date."
-        action={
-          <Link to="/">
-            <Button variant="outline">Back to all events</Button>
-          </Link>
-        }
-      />
-    );
-  }
-
   if (error || !event) {
-    return <ErrorState message={error ?? "Event unavailable."} onRetry={() => void load()} />;
+    return (
+      <div className="flex flex-col gap-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-[13px] text-muted transition hover:text-ink"
+        >
+          <ArrowRightIcon width={15} height={15} className="rotate-180" />
+          All events
+        </Link>
+        <ErrorState
+          title="This event is not available"
+          message={error ?? "Event unavailable."}
+          onRetry={() => void load()}
+        />
+      </div>
+    );
   }
 
   const date = parts(event.dateTime);

@@ -39,6 +39,23 @@ function setToken(token: string | null) {
   writeToken(token);
 }
 
+// A failed request may mean the stored session is gone. Ask the session endpoint
+// directly (not through request(), to avoid looping); a network failure keeps the
+// session so the real error reaches the caller.
+async function endSessionIfRejected(token: string): Promise<void> {
+  let accepted = true;
+  try {
+    const res = await fetch("/api/auth/me", { headers: { authorization: `Bearer ${token}` } });
+    accepted = res.ok;
+  } catch {
+    accepted = true;
+  }
+  if (!accepted) {
+    setToken(null);
+    window.dispatchEvent(new Event("ticketflow:unauthorized"));
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set("content-type", "application/json");
@@ -56,10 +73,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = isJson ? await res.json().catch(() => null) : null;
 
   if (!res.ok) {
-    if (res.status === 401) {
-      setToken(null);
-      window.dispatchEvent(new Event("ticketflow:unauthorized"));
-    }
+    if (token) await endSessionIfRejected(token);
     const message =
       (body && typeof body.error === "string" && body.error) ||
       `Request failed (${res.status})`;
