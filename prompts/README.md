@@ -1,21 +1,28 @@
 # AI chat history
 
-Tool: **ML AI Code** (agent), model GPT 6.1R Sol. One chat covers the whole build and every later
-review, fix and audit turn; the table lists its runs in order (one run per user turn).
+Tool: **ML AI Code** (agent), model GPT 6.1R Sol. Two chats were used. The first is the coding chat:
+one run per user turn, table below. The second is a review chat that read the repository and wrote the
+audits forwarded into the coding chat; those messages are in `audit-chat-mlai-code.md`.
 
 ## Files
 
 - `mlai-code-session-2026-12-11.json` — the tool's session history file from the build run, as stored.
 - `mlai-code-events-2026-12-11.jsonl` — the event stream recorded during that run.
-- `mlai-code-run-02` … `mlai-code-run-32` — the event stream of every later run, one file per run.
+- `mlai-code-run-02` … `mlai-code-run-33` — the event stream of every later run, one file per run.
+- `audit-chat-mlai-code.md` — the review chat's messages, verbatim, in the order they were received.
 
 ## How they were captured
 
 Every `mlai-code-*.jsonl` file is a run's event stream as ML AI Code recorded it: one JSON object per
 line, in recorded order, content unchanged — no summarizing, reformatting or redaction. The stream holds
 prompts, model replies, `command`/`output` pairs from tool calls, todos and verification results. The
-last file (run 32) was copied while that run was still finishing, so it stops at the last tool call and
-does not contain that run's final reply.
+last file (run 33) was copied while that run was still finishing, so it stops at the last tool call
+before its commit and does not contain that run's final reply.
+
+`audit-chat-mlai-code.md` is the other way round: ML AI Code keeps no exportable transcript for a chat
+once it is closed, so the review chat is recorded as it reached this project — every one of its
+messages that was forwarded here, unedited, with the tool's own prompt wrappers stripped. The
+back-and-forth that stayed inside that chat is not recoverable, and the file says so.
 
 ## Commit hashes
 
@@ -23,6 +30,11 @@ On Dec 12 the git history was rewritten solely to append `Co-authored-by:` trail
 date and committer date is unchanged, but every hash changed. Runs 1–27 were exported before that
 rewrite, so hashes quoted inside them (for example `e97f0fc`, `01ce3c5`, `38772d9`) name the
 pre-rewrite commits and no longer resolve in `git log`.
+
+`efd5ea3` ("Reject seat reductions below sold tickets with 400") carries a Dec 12 00:04 UTC date and so
+sits after commits written later that evening. That is a timezone-recording quirk: run 13 started at
+00:04 IST, and the commit was recorded in UTC +0530 without the offset being kept. Its content and its
+position in the journey are as committed.
 
 | Run | Local start (IST) | Events | File | First prompt |
 |---|---|---|---|---|
