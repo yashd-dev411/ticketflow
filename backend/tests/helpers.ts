@@ -38,13 +38,21 @@ export function assertMatches(actual: unknown, expected: unknown, path = "$"): v
   }
 }
 
+// Sequential, not random: the same run always builds the same fixtures, so a
+// failure can be reproduced by test name alone.
+let fixtureSeq = 0;
+function nextFixtureId(): string {
+  fixtureSeq += 1;
+  return fixtureSeq.toString(36);
+}
+
 export async function registerUser(
   app: Express,
   overrides: Partial<{ name: string; email: string; password: string }> = {},
 ) {
   const payload = {
     name: "Ada Lovelace",
-    email: `ada.${Math.random().toString(36).slice(2)}@example.com`,
+    email: `ada.${nextFixtureId()}@example.com`,
     password: "Secret@123",
     ...overrides,
   };
@@ -68,7 +76,7 @@ export function pastDate(daysAgo = 2): string {
 
 export function eventPayload(overrides: Record<string, unknown> = {}) {
   return {
-    eventCode: `EVT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+    eventCode: `EVT-${nextFixtureId().toUpperCase()}`,
     name: "Midnight Symphony",
     venue: "Royal Albert Hall",
     category: "concert",

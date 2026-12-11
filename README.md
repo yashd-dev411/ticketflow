@@ -152,27 +152,27 @@ node --test --test-isolation=none dist-test/tests/*.test.js
 Test report from the last run on this machine:
 
 ```
-ℹ tests 78
-ℹ suites 17
-ℹ pass 78
+ℹ tests 80
+ℹ suites 18
+ℹ pass 80
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 47494.9745
+ℹ duration_ms 19698.4512
 ```
 
 Coverage by area:
 
 | Suite                                             | What it pins                                                              |
 | ------------------------------------------------- | ------------------------------------------------------------------------- |
-| auth — registration, login, admin access control   | hashing, duplicate emails, bad credentials, 401/403 boundaries             |
+| auth — registration, login, admin access control   | hashing, duplicate emails, bad credentials, 401/403 boundaries, bad JSON, 404 routes |
 | events — CRUD, unique codes, search, seats         | validation messages, admin-only writes, every search filter, add-seats     |
 | bookings — booking, listing, cancellation          | seat arithmetic, over-booking rejection, past events, ownership, double cancel |
 
-**Note on running the tests:** plain `npm test` uses node's default test isolation, which spawns a child
-process per file. In this Windows environment that spawn is blocked (`spawn EPERM`), so the suite is run
-in-process with `--test-isolation=none` as above. Both invocations execute the same tests.
+**Note on running the tests:** `npm test` runs the suite in-process (`--test-isolation=none`), because
+on Windows node's default isolation spawns a child process per file, which restricted environments
+block (`spawn EPERM`). The same 80 tests execute; only the process model differs.
 
 ## Screenshots
 

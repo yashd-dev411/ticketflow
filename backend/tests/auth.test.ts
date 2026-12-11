@@ -174,3 +174,22 @@ describe("admin access control", () => {
     assert.equal(create.status, 400);
   });
 });
+
+describe("error handling", () => {
+  it("rejects a malformed JSON body with 400, not 500", async () => {
+    const app = makeApp();
+    const res = await request(app)
+      .post("/api/auth/login")
+      .set("Content-Type", "application/json")
+      .send('{"email":');
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error, "Bad request");
+  });
+
+  it("answers an unknown API route with a JSON 404", async () => {
+    const app = makeApp();
+    const res = await request(app).get("/api/does-not-exist");
+    assert.equal(res.status, 404);
+    assert.equal(res.body.error, "Not found");
+  });
+});
