@@ -202,10 +202,18 @@ Captured from the running app on desktop; the originals live in `ScreenShots/`.
 
 ## My AI Usage
 
-**Which tools.** ML AI Code, used as an agent for this entire build with the model GPT 6.1R Sol. No
-other AI tool was used, and no other chat: the review, fix and audit turns after the first build ran in
-the same chat, and every run of it — prompts, model replies, tool calls and their results — is exported
-unedited in `prompts/`, so the split below can be checked against it.
+**Which tools.** ML AI Code, with the model GPT, was the only AI tool used — in two separate
+chats:
+
+- **The build chat.** The agent wrote the entire application here. Every run of it — prompts, model
+  replies, tool calls and their results — is exported unedited in `prompts/` (runs 1–32, indexed in
+  `prompts/README.md`), so the split below can be checked against it.
+- **The audit chat.** A second ML AI Code chat was used to audit the repository against the assessment
+  brief (endpoint contract, business rules, AI-policy compliance). Its findings were pasted into the
+  build chat — they are the opening prompts of runs 24, 28, 29 and 32 — and acted on there. The tool
+  could not share or re-open that chat, so, as the brief instructs, a complete verbatim copy of the
+  conversation is pasted in `prompts/audit-chat-ml-ai-code.md`, with a capture note explaining that the
+  assistant reproduced it from its live conversation context.
 
 **What the agent wrote.** All of the application code in this repository: the Express 5 + SQLite
 backend and its test suites, the React single-page app, the build and dev-server scripts, the CI
@@ -222,17 +230,21 @@ suite, typecheck and production build after each change, and verified the app en
 running stack: sign-in, search and filters, booking, cancellation, seats going back on sale, and the
 admin console. Defects found in that loop were fixed in it, including the admin form sending free-text
 categories the API rejects with a 400, the delete dialog promising what the API refuses with a 409, and
-a cancelled booking blanking the page until reload. Test count, endpoint names and the delete rules were
-checked line by line against the brief.
+a cancelled booking blanking the page until reload. I also commissioned the independent audit in the
+second chat, checked its findings against the brief myself, and directed the fixes: the co-author
+trailers, the restored AI-usage section, the complete `prompts/` exports and the commit-timeline
+explanation. Test count, endpoint names and the delete rules were checked line by line against the brief.
 
 **Reflection.** The agent is fastest where the shape of the work is already decided — boilerplate,
 repetitive test scaffolding, CSS built from a fixed token set. It is weakest exactly where a human
 reviewer adds value: noticing that a free-text category field contradicts the API's enum, that the
 delete dialog promised behaviour the API refuses, or that a Book button nested inside a card link is
 invalid HTML. The workflow that worked was a tight loop: small brief, run the real thing, read the
-output, correct. Where I skipped the loop, defects survived to the next step. My contribution is the
-direction, the decisions, the review and the verification; the code itself is the agent's, and claiming
-otherwise would contradict the export in `prompts/`.
+output, correct. Where I skipped the loop, defects survived to the next step. Using a second chat as an
+independent reviewer caught what the build chat could not see about itself — including an earlier
+version of this very section that understated the agent's role; the exports show that correction
+happening. My contribution is the direction, the decisions, the review and the verification; the code
+itself is the agent's, and claiming otherwise would contradict the exports in `prompts/`.
 
 **Commits.** Every commit in this repository was made with the agent and carries a
 `Co-authored-by: ML AI Code <mlai-code@users.noreply.github.com>` trailer. On Dec 12 the history was
