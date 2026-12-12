@@ -220,6 +220,29 @@ describe("PUT /api/events/:id", () => {
     assert.equal(res.status, 200);
   });
 
+  it("refuses a seat total below the tickets already booked", async () => {
+    const event = await createEvent(app, adminToken, { seatsAvailable: 10 });
+    const { res: user } = await registerUser(app);
+    const booked = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${user.body.token}`)
+      .send({ eventId: event.id, numberOfTickets: 4 });
+    assert.equal(booked.status, 201);
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seatsAvailable: 2 });
+
+    assert.equal(res.status, 400);
+    assert.match(String(res.body.error), /booked/i);
+
+    const unchanged = await request(app)
+      .get(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(unchanged.body.event.seatsAvailable, 6);
+  });
+
   it("returns 404 for an unknown event", async () => {
     const res = await request(app)
       .put("/api/events/999999")

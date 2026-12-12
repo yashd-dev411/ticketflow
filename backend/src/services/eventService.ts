@@ -191,6 +191,9 @@ export function updateEvent(db: Db, id: number, body: Record<string, unknown>) {
   if (data.event_code !== undefined) {
     assertCodeFree(db, String(data.event_code), id);
   }
+  if (data.seats_available !== undefined) {
+    assertSeatsNotBelowBooked(db, id, Number(data.seats_available));
+  }
   data.updated_at = new Date().toISOString();
   const keys = Object.keys(data);
   if (keys.length === 1) {
@@ -212,6 +215,21 @@ export function deleteEvent(db: Db, id: number) {
   if (result.changes === 0) throw new HttpError(404, "Event not found");
 }
 
+function assertSeatsNotBelowBooked(db: Db, id: number, totalSeats: number) {
+  const booked = db
+    .prepare(
+      "SELECT COALESCE(SUM(number_of_tickets), 0) AS booked FROM bookings WHERE event_id = ? AND status = 'confirmed'",
+    )
+    .get(id) as { booked: number };
+
+  if (totalSeats < booked.booked) {
+    throw new HttpError(
+      400,
+      `Total seats cannot go below the number of tickets already booked (${booked.booked})`,
+    );
+  }
+}
+
 export function updateSeats(db: Db, id: number, body: Record<string, unknown>) {
   const event = db.prepare("SELECT * FROM events WHERE id = ?").get(id) as EventRow | undefined;
   if (!event) throw new HttpError(404, "Event not found");
@@ -225,18 +243,7 @@ export function updateSeats(db: Db, id: number, body: Record<string, unknown>) {
     throw new HttpError(400, "Seats available must be a non-negative whole number");
   }
 
-  const booked = db
-    .prepare(
-      "SELECT COALESCE(SUM(number_of_tickets), 0) AS booked FROM bookings WHERE event_id = ? AND status = 'confirmed'",
-    )
-    .get(id) as { booked: number };
-
-  if (totalSeats < booked.booked) {
-    throw new HttpError(
-      400,
-      `Total seats cannot go below the number of tickets already booked (${booked.booked})`,
-    );
-  }
+  assertSeatsNotBelowBooked(db, id, totalSeats);
 
   db.prepare("UPDATE events SET seats_available = ?, updated_at = ? WHERE id = ?").run(
     totalSeats,
