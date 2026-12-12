@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
@@ -7,9 +7,25 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const PORT = Number(process.env.PORT ?? 3000);
+const API_ORIGIN = process.env.API_ORIGIN ? new URL(process.env.API_ORIGIN) : null;
+const API_HOST = process.env.API_HOST ?? "127.0.0.1";
+const API_PORT = Number(process.env.API_PORT ?? 3001);
 
-const API_HOST =
-  process.env.API_HOST ?? "ticketflowbackend-production.up.railway.app";
+const upstream = API_ORIGIN
+  ? {
+      request: API_ORIGIN.protocol === "https:" ? httpsRequest : httpRequest,
+      hostname: API_ORIGIN.hostname,
+      port: Number(API_ORIGIN.port || (API_ORIGIN.protocol === "https:" ? 443 : 80)),
+      basePath: API_ORIGIN.pathname.replace(/\/+$/, ""),
+      hostHeader: API_ORIGIN.host,
+    }
+  : {
+      request: httpRequest,
+      hostname: API_HOST,
+      port: API_PORT,
+      basePath: "",
+      hostHeader: `${API_HOST}:${API_PORT}`,
+    };
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -26,31 +42,27 @@ const MIME = {
 };
 
 function proxy(req, res) {
-  const upstream = httpsRequest(
+  const apiReq = upstream.request(
     {
-      hostname: API_HOST,
-      port: 443,
-      path: req.url,
+      hostname: upstream.hostname,
+      port: upstream.port,
+      path: upstream.basePath + req.url,
       method: req.method,
-      headers: req.headers,
+      headers: { ...req.headers, host: upstream.hostHeader },
     },
-    (upRes) => {
-      res.writeHead(upRes.statusCode ?? 502, upRes.headers);
-      upRes.pipe(res);
-    }
+    (apiRes) => {
+      res.writeHead(apiRes.statusCode ?? 502, apiRes.headers);
+      apiRes.pipe(res);
+    },
   );
 
-  upstream.on("error", (error) => {
+  apiReq.on("error", (error) => {
     console.error("Proxy error:", error);
     res.writeHead(502, { "content-type": "application/json" });
-    res.end(
-      JSON.stringify({
-        error: "Cannot reach the server. Check that the API is running.",
-      })
-    );
+    res.end(JSON.stringify({ error: "Cannot reach the server. Check that the API is running." }));
   });
 
-  req.pipe(upstream);
+  req.pipe(apiReq);
 }
 
 function sendFile(res, file) {
@@ -75,15 +87,12 @@ createServer((req, res) => {
   }
 
   const index = join(dist, "index.html");
-
   if (!existsSync(index)) {
     res.writeHead(503, { "content-type": "text/plain" });
     return res.end("Frontend build missing. Run: npm run build -w frontend");
   }
-
   return sendFile(res, index);
 }).listen(PORT, () => {
-  console.log(
-    `TicketFlow web listening on port ${PORT} and proxying /api to https://${API_HOST}`
-  );
+  const target = API_ORIGIN ? API_ORIGIN.origin : `${API_HOST}:${API_PORT}`;
+  console.log(`TicketFlow web listening on port ${PORT} and proxying /api to ${target}`);
 });
