@@ -1,4 +1,9 @@
+const API_BASE =
+  import.meta.env.VITE_API_URL ??
+  "https://ticketflowbackend-production.up.railway.app";
+
 import type { Booking, EventInput, EventItem, User } from "./types";
+
 
 const TOKEN_KEY = "ticketflow.token";
 
